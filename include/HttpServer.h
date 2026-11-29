@@ -10,13 +10,13 @@
 #include "Database.h"
 #include "MqttClient.h"
 
-#define HTTP_PORT               8080
-#define TLS_CERT_PATH           "/etc/rpi-platform/server.crt"
-#define TLS_KEY_PATH            "/etc/rpi-platform/server.key"
-#define WEB_ROOT_PATH           "/usr/share/rpi-platform/web"
-#define HTTP_REQUEST_SUCCESS    200
-#define HTTP_BAD_REQUEST        400
-#define HTTP_SERVER_ERROR       500
+#define HTTP_PORT                   8080
+#define TLS_CERT_PATH               "/etc/rpi-platform/server.crt"
+#define TLS_KEY_PATH                "/etc/rpi-platform/server.key"
+#define WEB_ROOT_PATH               "/usr/share/rpi-platform/web"
+#define HTTP_REQUEST_SUCCESS        200
+#define HTTP_BAD_REQUEST            400
+#define HTTP_SERVER_ERROR           500
 #define SHUTDOWN_WATCHER_POLL_MS    200
 #define HTTP_SENSOR_READINGS_LIMIT  10
 
