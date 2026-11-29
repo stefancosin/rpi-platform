@@ -155,7 +155,7 @@ int HttpServer::setupRoutes(httplib::Server& rServer) {
     rServer.Get("/get-sensors", [this](const httplib::Request&, httplib::Response& rRes) {
 
         std::vector<SensorReading> readings;
-        int ret = rDb_.getAllSensorReadings(readings);
+        int ret = rDb_.getLatestSensorReadings(readings, 10);
 
         if (ret == 0) {
             // Hand-build the JSON array to avoid pulling in a JSON library //

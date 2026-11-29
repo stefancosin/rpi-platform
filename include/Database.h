@@ -6,12 +6,15 @@
 #include <string>
 #include <vector>
 
+#define DB_PATH                         "/var/lib/rpi-platform/rpi-platform.db"
+#define SENSOR_READINGS_DEFAULT_LIMIT   50
+
 // One row from the sensors table //
 struct SensorReading {
-    int         id;
-    std::string name;
-    double      value;
-    std::string timestamp;
+    int         id;         ///< Auto-incremented primary key, unique per reading
+    std::string name;       ///< Sensor name the value came from (e.g. "temperature")
+    double      value;      ///< Measured value
+    std::string timestamp;  ///< Time the row was inserted (UTC, "YYYY-MM-DD HH:MM:SS")
 };
 
 class Database {
@@ -22,13 +25,15 @@ public:
     /// Non-copyable
     Database(const Database&) = delete;
     Database& operator=(const Database&) = delete;
+
     /// Non-movable
     Database(Database&&) = delete;
     Database& operator=(Database&&) = delete;
 
     int createSchema();
     int insertSensorReading(const std::string& rName, double value);
-    int getAllSensorReadings(std::vector<SensorReading>& rOutReadings);
+    int getLatestSensorReadings(std::vector<SensorReading>& rOutReadings,
+                                int limit = SENSOR_READINGS_DEFAULT_LIMIT);
     int setPeripheralState(const std::string& rName, const std::string& rState);
     int getPeripheralState(const std::string& rName, std::string& rOutState);
 
