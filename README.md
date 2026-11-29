@@ -35,10 +35,9 @@ ESP32 (incubator-node)  <--MQTT-->  Mosquitto broker  <--MQTT-->  rpi-platform  
 | `/control` | GET | Manual control panel (AUTO/MANUAL switch + actuator toggles) |
 | `/auto-config` | GET | AUTO-mode threshold configuration page |
 | `/health` | GET | `{"status":"ok"}` liveness check |
-| `/get-sensors` | GET | All stored sensor readings, as JSON |
+| `/get-sensors` | GET | The latest 10 sensor readings, oldest first, as JSON |
 | `/peripheral-state?name=<name>` | GET | Latest known state of one peripheral |
 | `/set-peripheral?name=<name>&state=<state>` | POST | Records the intended state and publishes the corresponding MQTT command |
-| `/add-sensor?name=<name>&value=<value>` | POST | Alternate HTTP path for a reading (the real ESP32 firmware uses MQTT instead) |
 
 ## Building
 
@@ -73,30 +72,21 @@ cmake --build build-aarch64 -j"$(nproc)"
 
 ## Deploying
 
-`scripts/build-and-deploy.sh` does the full cycle: cross-compile locally, ship the binary to the RPi over `scp`, and restart the systemd service. Set `RPI_HOST` and `RPI_BUILD_DIR` for your device in a gitignored `scripts/deploy.env` (or in the environment), then:
+`scripts/build-and-deploy.sh` does the full cycle: cross-compile locally, ship the binary, web pages and service unit to the RPi over `scp`, install them into the system locations below, and restart the systemd service. Set `RPI_HOST` and `RPI_USER` (the user the service runs as) for your device in a gitignored `scripts/deploy.env` (or in the environment), then:
 
 ```bash
 ./scripts/build-and-deploy.sh
 ```
 
-The binary is uploaded to a temp name and `mv`'d into place, since overwriting a running executable's file in-place fails with `ETXTBSY`.
-
-On the RPi, install the service once:
-
-```bash
-sudo cp systemd/rpi-platform.service /etc/systemd/system/
-sudo systemctl enable --now rpi-platform.service
-```
+The binary is uploaded to a temp name and `mv`'d into place, since overwriting a running executable's file in-place fails with `ETXTBSY`. The TLS certificate/key and the database are deployment-specific and are never touched by the script.
 
 ## Runtime layout
 
-The binary expects to run from a `build/` (or `build-aarch64/`) directory with these as siblings of the project root:
+The service does not depend on its working directory; everything lives at a fixed system path (the paths are `#define`s in the headers):
 
-```
-rpi-platform/
-├── build/rpi-platform       <- the binary, run from here (relative paths below are from here)
-├── config/server.crt        <- TLS certificate (not in git - generate your own)
-├── config/server.key        <- TLS private key (not in git)
-├── data/rpi-platform.db     <- SQLite database (not in git, created on first run)
-└── web/*.html               <- served as-is from disk on every request
-```
+| Path | Content |
+|---|---|
+| `/usr/bin/rpi-platform` | the binary |
+| `/usr/share/rpi-platform/web/*.html` | web pages, served as-is from disk on every request |
+| `/etc/rpi-platform/server.crt`, `server.key` | TLS certificate and private key (not in git; the key must be readable by the service user) |
+| `/var/lib/rpi-platform/rpi-platform.db` | SQLite database (not in git, created on first run; the directory is created by systemd's `StateDirectory=`) |

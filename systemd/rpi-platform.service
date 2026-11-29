@@ -1,4 +1,4 @@
-# Template - set User/Group and the paths to match the device it runs on.
+# Template - scripts/build-and-deploy.sh sets User/Group to the device's RPI_USER.
 [Unit]
 Description=RPi Platform - incubator controller server
 After=network-online.target mosquitto.service
@@ -8,8 +8,9 @@ Wants=network-online.target mosquitto.service
 Type=simple
 User=pi
 Group=pi
-WorkingDirectory=/home/pi/rpi-platform/build
-ExecStart=/home/pi/rpi-platform/build/rpi-platform
+ExecStart=/usr/bin/rpi-platform
+# Creates /var/lib/rpi-platform owned by User/Group (the SQLite database lives there)
+StateDirectory=rpi-platform
 Restart=on-failure
 RestartSec=5
 
