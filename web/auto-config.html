@@ -190,14 +190,14 @@
        pattern as control.html/sensors.html */
     var POLL_INTERVAL_MS = 2000;
 
-    /* Set while the user is actively editing a field, so a background
-       poll never overwrites what they're typing mid-edit */
-    var editing = { temp_low: false, temp_high: false };
+    /* Set from the first change of a field until Save succeeds, so a
+       background poll never overwrites a value the user changed but has
+       not saved yet, even after the field lost focus */
+    var dirty = { temp_low: false, temp_high: false };
 
     ['temp-low-input', 'temp-high-input'].forEach(function(id) {
         var key = id === 'temp-low-input' ? 'temp_low' : 'temp_high';
-        document.getElementById(id).addEventListener('focus', function() { editing[key] = true; });
-        document.getElementById(id).addEventListener('blur',  function() { editing[key] = false; });
+        document.getElementById(id).addEventListener('input', function() { dirty[key] = true; });
     });
 
     function refreshThreshold(name, inputId, currentId) {
@@ -215,7 +215,7 @@
 
             document.getElementById(currentId).textContent = 'Current: ' + value.toFixed(1) + '°C';
 
-            if (!editing[key]) {
+            if (!dirty[key]) {
                 document.getElementById(inputId).value = value;
             }
         })
@@ -251,6 +251,8 @@
         .then(function(results) {
             var ok = results.every(function(r) { return r.status === 'ok'; });
             if (ok) {
+                dirty.temp_low  = false;
+                dirty.temp_high = false;
                 message.textContent = 'Thresholds saved';
                 message.className   = 'message success';
             } else {
