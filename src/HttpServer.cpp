@@ -145,13 +145,6 @@ void HttpServer::setupRoutes(httplib::Server& rServer) {
         }
 
         if (ret == 0) {
-            ret = rDb_.setPeripheralState(name, state);
-            if (ret != 0) {
-                ret = -2;
-            }
-        }
-
-        if (ret == 0) {
             ret = rMqttClient_.publishPeripheralCommand(name, state);
             if (ret != 0) {
                 ret = -2;

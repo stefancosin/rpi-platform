@@ -36,8 +36,8 @@ ESP32 (incubator-node)  <--MQTT-->  Mosquitto broker  <--MQTT-->  rpi-platform  
 | `/auto-config` | GET | AUTO-mode threshold configuration page |
 | `/health` | GET | `{"status":"ok"}` liveness check |
 | `/get-sensors` | GET | The latest 10 sensor readings, oldest first, as JSON |
-| `/peripheral-state?name=<name>` | GET | Latest known state of one peripheral |
-| `/set-peripheral?name=<name>&state=<state>` | POST | Records the intended state and publishes the corresponding MQTT command |
+| `/peripheral-state?name=<name>` | GET | Last state the ESP32 reported for one peripheral |
+| `/set-peripheral?name=<name>&state=<state>` | POST | Publishes the MQTT command for the peripheral; the database changes only when the ESP32 reports the new state |
 
 ## Building
 
